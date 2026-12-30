@@ -1,0 +1,99 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Mapas ARC Raiders</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:#e8eef5;
+  background:radial-gradient(circle at 20% 0%,#16324a 0%,#0b1119 55%,#07090d 100%) fixed}
+.wrap{max-width:900px;margin:0 auto;padding:2rem 1rem 4rem}
+header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+h1{margin:0;font-size:1.8rem;letter-spacing:.04em;text-transform:uppercase}
+h1 span{color:#ff9d2e}
+.ctl{display:flex;gap:.8rem;align-items:center;color:#9fb3c8;font-size:.9rem}
+select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8px;padding:.45rem .7rem;font-size:.95rem}
+.timer{background:#12202e;border:1px solid #2b4a66;border-radius:999px;padding:.4rem .9rem;font-variant-numeric:tabular-nums}
+.timer b{color:#ff9d2e}
+h3{margin:1.8rem 0 .8rem;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:#7fa6c9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.card{position:relative;overflow:hidden;border-radius:14px;padding:1.1rem 1.1rem 1rem;
+  background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(127,166,201,.25);backdrop-filter:blur(6px);
+  transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#ff9d2e}
+.card.now{border-color:rgba(255,157,46,.6);box-shadow:0 0 22px rgba(255,157,46,.12)}
+.badge{position:absolute;top:.8rem;right:.8rem;font-size:.65rem;font-weight:700;letter-spacing:.12em;
+  padding:.2rem .55rem;border-radius:999px}
+.now .badge{background:#ff9d2e;color:#1a1000}
+.next .badge{background:#244a6b;color:#bfe0ff}
+.mapa{font-size:.8rem;color:#7fa6c9;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem}
+.cond{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.cond img{width:38px;height:38px;filter:invert(.85)}
+.cond b{font-size:1.2rem}
+.desc{font-size:.9rem;color:#b5c5d6;min-height:1.2em}
+.hora{margin-top:.8rem;font-size:.82rem;color:#7f93a8}
+.vazio{color:#6c7f92;font-style:italic}
+</style>
+<div class=wrap>
+<header>
+  <h1>ARC <span>Raiders</span> · Mapas</h1>
+  <div class=ctl>
+    <label>Região <select id=reg></select></label>
+    <div class=timer>Muda em <b id=cont>--:--</b></div>
+  </div>
+</header>
+<div id=lista></div>
+</div>
+<script>
+const DESC = {
+  "Ceasefire":"Cessar-fogo: raiders não conseguem causar dano uns aos outros.",
+  "Night Raid":"Incursão noturna: o mapa fica escuro.",
+  "ARC Frigate":"Fragata ARC: nave que dá pra abordar, com loot melhor.",
+  "Snowblind":"Nevasca: pouca visibilidade.",
+  "Redirection":"Redirecionamento.",
+  "Bird City":"Só em Buried City: pássaros nos telhados e mais ARC voando."
+};
+let dados=[];
+async function carregar(){
+  const resp = await (await fetch("data.json?t="+Date.now())).json();
+  const bruto = resp.conditions || [];
+  dados = [];
+  for (const d of bruto)
+    for (const [reg, t] of Object.entries(d.regions || {}))
+      dados.push({regiao:reg, mapa:d.mapDisplayName, cond:d.conditionName, icone:d.iconUrl, ini:t.start, fim:t.end});
+  const s=document.getElementById("reg");
+  if(!s.options.length){
+    const regs=[...new Set(dados.map(d=>d.regiao))];
+    s.innerHTML=regs.map(r=>`<option>${r}</option>`).join("");
+    if(regs.includes("brazil")) s.value="brazil";
+    s.onchange=desenhar;
+  }
+  desenhar();
+}
+function desenhar(){
+  const r=document.getElementById("reg").value, t=Date.now();
+  const doReg=dados.filter(d=>d.regiao===r);
+  const ativo=x=>new Date(x.ini)<=t && t<new Date(x.fim);
+  const prox=x=>new Date(x.ini)>t && new Date(x.ini)<=t+3600e3*1.01;
+  const hora=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  const card=(x,p)=>`<div class="card ${p?"next":"now"}">
+    <span class=badge>${p?"EM BREVE":"AGORA"}</span>
+    <div class=mapa>${x.mapa}</div>
+    <div class=cond><img src="${x.icone}" alt=""><b>${x.cond}</b></div>
+    <div class=desc>${DESC[x.cond]||""}</div>
+    <div class=hora>${p?"Começa":"Termina"} às ${hora(p?x.ini:x.fim)}</div></div>`;
+  const bloco=(titulo,itens,p)=>`<h3>${titulo}</h3><div class=grid>`+
+    (itens.length?itens.map(x=>card(x,p)).join(""):"<div class=vazio>Nada por aqui.</div>")+"</div>";
+  document.getElementById("lista").innerHTML =
+    bloco("Acontecendo agora",doReg.filter(ativo),0)+
+    bloco("Próxima hora",doReg.filter(prox),1);
+}
+function tique(){
+  const resto=3600e3-(Date.now()%3600e3);
+  const m=String(Math.floor(resto/60000)).padStart(2,"0");
+  const s=String(Math.floor(resto%60000/1000)).padStart(2,"0");
+  document.getElementById("cont").textContent=m+":"+s;
+  if(resto>3598e3) setTimeout(carregar,5000);
+}
+setInterval(tique,1000);tique();
+carregar();setInterval(carregar,300000);
+</script>
