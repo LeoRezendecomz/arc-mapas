@@ -23,11 +23,14 @@ select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8
 .cf img{width:32px;height:32px;filter:invert(.85)}
 .cf small{display:block;color:#ffb866;letter-spacing:.18em;text-transform:uppercase;font-size:.7rem}
 .cf b{font-size:1.15rem}
-.mapa{position:relative;aspect-ratio:1512/790;border-radius:16px;overflow:hidden;
-  background:url(MAPA.JPG) center/cover;border:1px solid rgba(127,166,201,.3);
+.mapa{position:relative;aspect-ratio:1224/735;border-radius:16px;overflow:hidden;
+  background:url(MAPA.JPG) 100% 100%/123.5% 107.6%;border:1px solid rgba(127,166,201,.3);
   box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.mapa::before{content:"";position:absolute;inset:0;background:rgba(5,10,16,.35)}
 .pin{position:absolute;transform:translate(-.5em,-.5em);font-size:clamp(.55rem,1.35vw,.95rem);z-index:1}
+.pin::before{content:"";position:absolute;left:-1em;top:-.9em;width:19em;height:4.4em;
+  background:rgba(8,14,20,.6);backdrop-filter:blur(8px);border-radius:.6em;z-index:-1}
+.patch{position:absolute;width:20%;height:6%;background:rgba(8,14,20,.6);
+  backdrop-filter:blur(8px);border-radius:8px;z-index:1}
 .pin .nome{display:flex;align-items:center;gap:.5em;font-weight:700;text-transform:uppercase;
   letter-spacing:.06em;text-shadow:0 1px 4px #000;white-space:nowrap}
 .pin .dot{width:1em;height:1em;border-radius:50%;background:#fff;border:.2em solid #1a1a1a;flex:none}
@@ -101,15 +104,16 @@ function desenhar(){
   const prox=x=>new Date(x.ini)>t && new Date(x.ini)<=t+3600e3*1.01;
   const sel=doReg.filter(modo==="agora"?ativo:prox)
     .sort((a,b)=>(b.cond==="Ceasefire")-(a.cond==="Ceasefire"));
-  let html="";
+  let html=""; const cx=x=>(x-19)/81*100, cy=y=>(y-7)/93*100;
   for (const [nome,[x,y]] of Object.entries(POS)){
     const itens=sel.filter(i=>i.mapa===nome);
     const cf=itens.some(i=>i.cond==="Ceasefire");
-    html+=`<div class="pin ${cf?"cf-on":""}" style="left:${x}%;top:${y}%">
+    html+=`<div class="pin ${cf?"cf-on":""}" style="left:${cx(x)}%;top:${cy(y)}%">
       <div class=nome><span class=dot></span>${MAPA_PT[nome]||nome}</div>`+
       itens.map(i=>`<div class="cond ${i.cond==="Ceasefire"?"cfc":""}">
         <img src="${i.icone}" alt="">${COND_PT[i.cond]||i.cond}</div>`).join("")+`</div>`;
   }
+  html+=`<div class=patch style="left:${cx(54.5)}%;top:${cy(55.6)}%"></div>`;
   document.getElementById("mapa").innerHTML=html;
   const cfs=sel.filter(i=>i.cond==="Ceasefire");
   const box=document.getElementById("cf");
