@@ -23,10 +23,12 @@ select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8
 .cf img{width:32px;height:32px;filter:invert(.85)}
 .cf small{display:block;color:#ffb866;letter-spacing:.18em;text-transform:uppercase;font-size:.7rem}
 .cf b{font-size:1.15rem}
-.mapa{position:relative;aspect-ratio:1224/735;border-radius:16px;overflow:hidden;
-  background:url(MAPA.JPG) 100% 100%/123.5% 107.6%;border:1px solid rgba(127,166,201,.3);
+.scroll{overflow-x:auto;border-radius:16px;border:1px solid rgba(127,166,201,.3);
   box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.pin{position:absolute;transform:translate(-.5em,-.5em);font-size:clamp(.55rem,1.35vw,.95rem);z-index:1}
+.mapa{position:relative;min-width:820px;aspect-ratio:1224/735;overflow:hidden;
+  container-type:inline-size;
+  background:url(Mapa.jpg) 100% 100%/123.5% 107.6%}
+.pin{position:absolute;transform:translate(-.5em,-.5em);font-size:1.4cqw;z-index:1}
 .pin::before{content:"";position:absolute;left:-1em;top:-.9em;width:19em;height:4.4em;
   background:rgba(8,14,20,.6);backdrop-filter:blur(8px);border-radius:.6em;z-index:-1}
 .patch{position:absolute;width:20%;height:6%;background:rgba(8,14,20,.6);
@@ -58,8 +60,8 @@ select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8
   <img src="" alt="" id=cfi>
   <div><small id=cfs>Cessar-fogo</small><b id=cft></b></div>
 </div>
-<div class=mapa id=mapa></div>
-<div class=nota>Os dados atualizam sozinhos a cada hora.</div>
+<div class=scroll><div class=mapa id=mapa></div></div>
+<div class=nota>Os dados atualizam sozinhos a cada hora. No celular, arraste o mapa para o lado.</div>
 </div>
 <script>
 const POS = {
