@@ -1,0 +1,21 @@
+name: Atualizar dados
+on:
+  schedule:
+    - cron: "2 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar JSON
+        run: curl -sf -A "Mozilla/5.0" https://arcraiders.com/external-api/map-conditions -o data.json
+      - name: Salvar
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "atualiza dados"
+          git push
