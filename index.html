@@ -143,7 +143,6 @@ function desenhar(){
       itens.map(i=>`<div class="cond ${i.cond==="Ceasefire"?"cfc":""}">
         <img src="${i.icone}" alt="">${COND_PT[i.cond]||i.cond}</div>`).join("")+`</div>`;
   }
-  html+=`<div class=patch style="left:${cx(54.5)}%;top:${cy(55.6)}%"></div>`;
   document.getElementById("mapa").innerHTML=html;
   const cfs=sel.filter(i=>i.cond==="Ceasefire");
   const box=document.getElementById("cf");
