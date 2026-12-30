@@ -5,33 +5,39 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:#e8eef5;
   background:radial-gradient(circle at 20% 0%,#16324a 0%,#0b1119 55%,#07090d 100%) fixed}
-.wrap{max-width:900px;margin:0 auto;padding:2rem 1rem 4rem}
-header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
-h1{margin:0;font-size:1.8rem;letter-spacing:.04em;text-transform:uppercase}
+.wrap{max-width:1100px;margin:0 auto;padding:1.5rem 1rem 3rem}
+header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+h1{margin:0;font-size:1.6rem;letter-spacing:.04em;text-transform:uppercase}
 h1 span{color:#ff9d2e}
-.ctl{display:flex;gap:.8rem;align-items:center;color:#9fb3c8;font-size:.9rem}
+.ctl{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;color:#9fb3c8;font-size:.9rem}
 select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8px;padding:.45rem .7rem;font-size:.95rem}
 .timer{background:#12202e;border:1px solid #2b4a66;border-radius:999px;padding:.4rem .9rem;font-variant-numeric:tabular-nums}
 .timer b{color:#ff9d2e}
-h3{margin:1.8rem 0 .8rem;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:#7fa6c9}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
-.card{position:relative;overflow:hidden;border-radius:14px;padding:1.1rem 1.1rem 1rem;
-  background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
-  border:1px solid rgba(127,166,201,.25);backdrop-filter:blur(6px);
-  transition:transform .15s,border-color .15s}
-.card:hover{transform:translateY(-3px);border-color:#ff9d2e}
-.card.now{border-color:rgba(255,157,46,.6);box-shadow:0 0 22px rgba(255,157,46,.12)}
-.badge{position:absolute;top:.8rem;right:.8rem;font-size:.65rem;font-weight:700;letter-spacing:.12em;
-  padding:.2rem .55rem;border-radius:999px}
-.now .badge{background:#ff9d2e;color:#1a1000}
-.next .badge{background:#244a6b;color:#bfe0ff}
-.mapa{font-size:.8rem;color:#7fa6c9;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem}
-.cond{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
-.cond img{width:38px;height:38px;filter:invert(.85)}
-.cond b{font-size:1.2rem}
-.desc{font-size:.9rem;color:#b5c5d6;min-height:1.2em}
-.hora{margin-top:.8rem;font-size:.82rem;color:#7f93a8}
-.vazio{color:#6c7f92;font-style:italic}
+.tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.tabs button{background:#12202e;color:#9fb3c8;border:1px solid #2b4a66;border-radius:999px;
+  padding:.45rem 1.1rem;font-size:.9rem;cursor:pointer;letter-spacing:.08em;text-transform:uppercase}
+.tabs button.on{background:#ff9d2e;color:#1a1000;border-color:#ff9d2e;font-weight:700}
+.cf{display:none;align-items:center;gap:.8rem;margin-bottom:1rem;padding:.8rem 1.1rem;border-radius:12px;
+  background:linear-gradient(90deg,rgba(255,157,46,.22),rgba(255,157,46,.05));
+  border:1px solid rgba(255,157,46,.7);box-shadow:0 0 24px rgba(255,157,46,.15)}
+.cf img{width:32px;height:32px;filter:invert(.85)}
+.cf small{display:block;color:#ffb866;letter-spacing:.18em;text-transform:uppercase;font-size:.7rem}
+.cf b{font-size:1.15rem}
+.mapa{position:relative;aspect-ratio:1512/790;border-radius:16px;overflow:hidden;
+  background:url(mapa.jpg) center/cover;border:1px solid rgba(127,166,201,.3);
+  box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mapa::before{content:"";position:absolute;inset:0;background:rgba(5,10,16,.35)}
+.pin{position:absolute;transform:translate(-.5em,-.5em);font-size:clamp(.55rem,1.35vw,.95rem);z-index:1}
+.pin .nome{display:flex;align-items:center;gap:.5em;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;text-shadow:0 1px 4px #000;white-space:nowrap}
+.pin .dot{width:1em;height:1em;border-radius:50%;background:#fff;border:.2em solid #1a1a1a;flex:none}
+.pin .cond{display:flex;align-items:center;gap:.4em;margin:.25em 0 0 .1em;white-space:nowrap;
+  text-shadow:0 1px 4px #000;font-weight:600}
+.pin .cond img{width:1.5em;height:1.5em;filter:invert(.9) drop-shadow(0 1px 2px #000)}
+.pin.cf-on .nome{color:#ffb866}
+.pin.cf-on .dot{background:#ff9d2e;box-shadow:0 0 0 .35em rgba(255,157,46,.35),0 0 1.2em #ff9d2e}
+.pin .cond.cfc{color:#ffb866}
+.nota{margin-top:.8rem;color:#6c7f92;font-size:.8rem}
 </style>
 <div class=wrap>
 <header>
@@ -41,18 +47,37 @@ h3{margin:1.8rem 0 .8rem;font-size:.85rem;letter-spacing:.2em;text-transform:upp
     <div class=timer>Muda em <b id=cont>--:--</b></div>
   </div>
 </header>
-<div id=lista></div>
+<div class=tabs>
+  <button id=bAgora class=on>Agora</button>
+  <button id=bProx>Próxima hora</button>
+</div>
+<div class=cf id=cf>
+  <img src="" alt="" id=cfi>
+  <div><small id=cfs>Cessar-fogo</small><b id=cft></b></div>
+</div>
+<div class=mapa id=mapa></div>
+<div class=nota>Os dados atualizam sozinhos a cada hora.</div>
 </div>
 <script>
-const DESC = {
-  "Ceasefire":"Cessar-fogo: raiders não conseguem causar dano uns aos outros.",
-  "Night Raid":"Incursão noturna: o mapa fica escuro.",
-  "ARC Frigate":"Fragata ARC: nave que dá pra abordar, com loot melhor.",
-  "Snowblind":"Nevasca: pouca visibilidade.",
-  "Redirection":"Redirecionamento.",
-  "Bird City":"Só em Buried City: pássaros nos telhados e mais ARC voando."
+const POS = {
+  "Pendola Pass":[70.6,11.9],
+  "Spaceport":[38.0,47.0],
+  "Stella Montis":[64.7,47.7],
+  "Buried City":[33.5,66.3],
+  "The Blue Gate":[65.1,64.4],
+  "Dam Battlegrounds":[53.4,73.3],
+  "Riven Tides":[29.2,83.5]
 };
-let dados=[];
+const MAPA_PT = {
+  "Pendola Pass":"Passagem Pendola","Spaceport":"Espaçoporto","Stella Montis":"Stella Montis",
+  "Buried City":"Cidade Soterrada","The Blue Gate":"O Portão Azul",
+  "Dam Battlegrounds":"Campos da Represa","Riven Tides":"Marés Partidas"
+};
+const COND_PT = {
+  "Ceasefire":"Cessar-fogo","Night Raid":"Incursão noturna","Cold Snap":"Onda de frio",
+  "Harvester":"Ceifadora","Bird City":"Cidade dos pássaros","Locked Gate":"Portão trancado"
+};
+let dados=[], modo="agora";
 async function carregar(){
   const resp = await (await fetch("data.json?t="+Date.now())).json();
   const bruto = resp.conditions || [];
@@ -71,22 +96,38 @@ async function carregar(){
 }
 function desenhar(){
   const r=document.getElementById("reg").value, t=Date.now();
-  const doReg=dados.filter(d=>d.regiao===r).sort((a,b)=>(b.cond==="Ceasefire")-(a.cond==="Ceasefire"));
+  const doReg=dados.filter(d=>d.regiao===r);
   const ativo=x=>new Date(x.ini)<=t && t<new Date(x.fim);
   const prox=x=>new Date(x.ini)>t && new Date(x.ini)<=t+3600e3*1.01;
-  const hora=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
-  const card=(x,p)=>`<div class="card ${p?"next":"now"}">
-    <span class=badge>${p?"EM BREVE":"AGORA"}</span>
-    <div class=mapa>${x.mapa}</div>
-    <div class=cond><img src="${x.icone}" alt=""><b>${x.cond}</b></div>
-    <div class=desc>${DESC[x.cond]||""}</div>
-    <div class=hora>${p?"Começa":"Termina"} às ${hora(p?x.ini:x.fim)}</div></div>`;
-  const bloco=(titulo,itens,p)=>`<h3>${titulo}</h3><div class=grid>`+
-    (itens.length?itens.map(x=>card(x,p)).join(""):"<div class=vazio>Nada por aqui.</div>")+"</div>";
-  document.getElementById("lista").innerHTML =
-    bloco("Acontecendo agora",doReg.filter(ativo),0)+
-    bloco("Próxima hora",doReg.filter(prox),1);
+  const sel=doReg.filter(modo==="agora"?ativo:prox)
+    .sort((a,b)=>(b.cond==="Ceasefire")-(a.cond==="Ceasefire"));
+  let html="";
+  for (const [nome,[x,y]] of Object.entries(POS)){
+    const itens=sel.filter(i=>i.mapa===nome);
+    const cf=itens.some(i=>i.cond==="Ceasefire");
+    html+=`<div class="pin ${cf?"cf-on":""}" style="left:${x}%;top:${y}%">
+      <div class=nome><span class=dot></span>${MAPA_PT[nome]||nome}</div>`+
+      itens.map(i=>`<div class="cond ${i.cond==="Ceasefire"?"cfc":""}">
+        <img src="${i.icone}" alt="">${COND_PT[i.cond]||i.cond}</div>`).join("")+`</div>`;
+  }
+  document.getElementById("mapa").innerHTML=html;
+  const cfs=sel.filter(i=>i.cond==="Ceasefire");
+  const box=document.getElementById("cf");
+  if(cfs.length){
+    box.style.display="flex";
+    document.getElementById("cfi").src=cfs[0].icone;
+    document.getElementById("cfs").textContent=modo==="agora"?"Cessar-fogo ativo agora":"Cessar-fogo em breve";
+    document.getElementById("cft").textContent=cfs.map(i=>MAPA_PT[i.mapa]||i.mapa).join(" · ");
+  } else box.style.display="none";
 }
+function trocar(m){
+  modo=m;
+  document.getElementById("bAgora").classList.toggle("on",m==="agora");
+  document.getElementById("bProx").classList.toggle("on",m==="prox");
+  desenhar();
+}
+document.getElementById("bAgora").onclick=()=>trocar("agora");
+document.getElementById("bProx").onclick=()=>trocar("prox");
 function tique(){
   const resto=3600e3-(Date.now()%3600e3);
   const m=String(Math.floor(resto/60000)).padStart(2,"0");
