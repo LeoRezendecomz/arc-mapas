@@ -27,7 +27,7 @@ select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8
   box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .mapa{position:relative;min-width:820px;aspect-ratio:1224/735;overflow:hidden;
   container-type:inline-size;
-  background:url(MAPA.JPG) 100% 100%/123.5% 107.6%}
+  background:url(Mapa.jpg) 100% 100%/123.5% 107.6%}
 .pin{position:absolute;transform:translate(-.5em,-.5em);font-size:1.4cqw;z-index:1}
 .pin::before{content:"";position:absolute;left:-1em;top:-.9em;width:19em;height:4.4em;
   background:rgba(8,14,20,.6);backdrop-filter:blur(8px);border-radius:.6em;z-index:-1}
@@ -43,6 +43,26 @@ select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8
 .pin.cf-on .dot{background:#ff9d2e;box-shadow:0 0 0 .35em rgba(255,157,46,.35),0 0 1.2em #ff9d2e}
 .pin .cond.cfc{color:#ffb866}
 .nota{margin-top:.8rem;color:#6c7f92;font-size:.8rem}
+h3{margin:2rem 0 .8rem;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:#7fa6c9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.card{position:relative;overflow:hidden;border-radius:14px;padding:1.1rem 1.1rem 1rem;
+  background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(127,166,201,.25);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#ff9d2e}
+.card.now{border-color:rgba(255,157,46,.6);box-shadow:0 0 22px rgba(255,157,46,.12)}
+.card.cfcard{border-color:#ff9d2e;background:linear-gradient(145deg,rgba(255,157,46,.2),rgba(255,157,46,.04));
+  box-shadow:0 0 26px rgba(255,157,46,.25)}
+.badge{position:absolute;top:.8rem;right:.8rem;font-size:.65rem;font-weight:700;letter-spacing:.12em;
+  padding:.2rem .55rem;border-radius:999px}
+.now .badge{background:#ff9d2e;color:#1a1000}
+.next .badge{background:#244a6b;color:#bfe0ff}
+.cmapa{font-size:.8rem;color:#7fa6c9;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.5rem}
+.ccond{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem}
+.ccond img{width:38px;height:38px;filter:invert(.85)}
+.ccond b{font-size:1.2rem}
+.desc{font-size:.9rem;color:#b5c5d6;min-height:1.2em}
+.hora{margin-top:.8rem;font-size:.82rem;color:#7f93a8}
+.vazio{color:#6c7f92;font-style:italic}
 </style>
 <div class=wrap>
 <header>
@@ -62,6 +82,7 @@ select{background:#12202e;color:#e8eef5;border:1px solid #2b4a66;border-radius:8
 </div>
 <div class=scroll><div class=mapa id=mapa></div></div>
 <div class=nota>Os dados atualizam sozinhos a cada hora. No celular, arraste o mapa para o lado.</div>
+<div id=lista></div>
 </div>
 <script>
 const POS = {
@@ -81,6 +102,13 @@ const MAPA_PT = {
 const COND_PT = {
   "Ceasefire":"Cessar-fogo","Night Raid":"Incursão noturna","Cold Snap":"Onda de frio",
   "Harvester":"Ceifadora","Bird City":"Cidade dos pássaros","Locked Gate":"Portão trancado"
+};
+const DESC = {
+  "Ceasefire":"Raiders não conseguem causar dano uns aos outros.",
+  "Night Raid":"O mapa fica escuro.",
+  "ARC Frigate":"Nave que dá pra abordar, com loot melhor.",
+  "Snowblind":"Nevasca, com pouca visibilidade.",
+  "Bird City":"Pássaros nos telhados e mais ARC voando."
 };
 let dados=[], modo="agora";
 async function carregar(){
@@ -104,8 +132,8 @@ function desenhar(){
   const doReg=dados.filter(d=>d.regiao===r);
   const ativo=x=>new Date(x.ini)<=t && t<new Date(x.fim);
   const prox=x=>new Date(x.ini)>t && new Date(x.ini)<=t+3600e3*1.01;
-  const sel=doReg.filter(modo==="agora"?ativo:prox)
-    .sort((a,b)=>(b.cond==="Ceasefire")-(a.cond==="Ceasefire"));
+  const ordem=(a,b)=>(b.cond==="Ceasefire")-(a.cond==="Ceasefire");
+  const sel=doReg.filter(modo==="agora"?ativo:prox).sort(ordem);
   let html=""; const cx=x=>(x-19)/81*100, cy=y=>(y-7)/93*100;
   for (const [nome,[x,y]] of Object.entries(POS)){
     const itens=sel.filter(i=>i.mapa===nome);
@@ -125,6 +153,19 @@ function desenhar(){
     document.getElementById("cfs").textContent=modo==="agora"?"Cessar-fogo ativo agora":"Cessar-fogo em breve";
     document.getElementById("cft").textContent=cfs.map(i=>MAPA_PT[i.mapa]||i.mapa).join(" · ");
   } else box.style.display="none";
+
+  const hora=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  const card=(x,p)=>`<div class="card ${p?"next":"now"} ${x.cond==="Ceasefire"?"cfcard":""}">
+    <span class=badge>${p?"EM BREVE":"AGORA"}</span>
+    <div class=cmapa>${MAPA_PT[x.mapa]||x.mapa}</div>
+    <div class=ccond><img src="${x.icone}" alt=""><b>${COND_PT[x.cond]||x.cond}</b></div>
+    <div class=desc>${DESC[x.cond]||""}</div>
+    <div class=hora>${p?"Começa":"Termina"} às ${hora(p?x.ini:x.fim)}</div></div>`;
+  const bloco=(titulo,itens,p)=>`<h3>${titulo}</h3><div class=grid>`+
+    (itens.length?itens.map(x=>card(x,p)).join(""):"<div class=vazio>Nada por aqui.</div>")+"</div>";
+  document.getElementById("lista").innerHTML =
+    bloco("Acontecendo agora",doReg.filter(ativo).sort(ordem),0)+
+    bloco("Próxima hora",doReg.filter(prox).sort(ordem),1);
 }
 function trocar(m){
   modo=m;
