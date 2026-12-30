@@ -71,7 +71,7 @@ async function carregar(){
 }
 function desenhar(){
   const r=document.getElementById("reg").value, t=Date.now();
-  const doReg=dados.filter(d=>d.regiao===r);
+  const doReg=dados.filter(d=>d.regiao===r).sort((a,b)=>(b.cond==="Ceasefire")-(a.cond==="Ceasefire"));
   const ativo=x=>new Date(x.ini)<=t && t<new Date(x.fim);
   const prox=x=>new Date(x.ini)>t && new Date(x.ini)<=t+3600e3*1.01;
   const hora=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
